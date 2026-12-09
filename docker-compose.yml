@@ -13,6 +13,10 @@ services:
       UPLOAD_DIR: "/app/uploads"
     volumes:
       - uploads:/app/uploads
+    networks:
+      sbs_dmz:
+        ipv4_address: 10.2.20.5
+      app_backend: {}
     depends_on:
       smtp-relay:
         condition: service_healthy
@@ -37,6 +41,8 @@ services:
       LogPath: "/var/log/smtp-relay"
     volumes:
       - smtp-relay-logs:/var/log/smtp-relay
+    networks:
+      - app_backend
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -45,6 +51,13 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+
+networks:
+  sbs_external_dmz:
+    external: true
+    name: sbs_external_dmz
+  app_backend:
+    driver: bridge
 
 volumes:
   uploads:
